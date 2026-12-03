@@ -1,0 +1,6 @@
+.godot/
+build/
+bin/
+obj/
+!ZeroTrace.Nex.sln
+!*.csproj
