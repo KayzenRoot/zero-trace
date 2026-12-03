@@ -12,4 +12,4 @@ dotnet run --project tests/dotnet/ZeroTrace.Nex.Smoke.csproj
 & $GodotDotNetEditor --headless --path . --script res://tests/verify_pilot.gd --quit-after 300
 ~~~
 
-For Windows export, use the Windows Desktop preset and the official **.NET** export templates for 4.7.2. Keep the executable and its companion files together outside source control. See the [migration plan](../docs/work-orders/ZT-NEX-WO-001.md).
+For Windows release export, use the Windows Desktop preset and the official **.NET** export templates for 4.7.2. Release export uses a separate locked Windows package graph because it excludes the editor assemblies. Keep the executable and its companion files together outside source control. See the [migration plan](../docs/work-orders/ZT-NEX-WO-001.md).

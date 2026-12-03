@@ -5,6 +5,10 @@
     <Nullable>enable</Nullable>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'ExportRelease'">
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/packages.windows.lock.json</NuGetLockFilePath>
+    <RestoreLockedMode>true</RestoreLockedMode>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Remove="domain/**;tests/dotnet/**" />
     <ProjectReference Include="domain/ZeroTrace.Domain.csproj" />
