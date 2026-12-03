@@ -1,0 +1,48 @@
+{
+  "wo": "ZT-NEX-WO-001",
+  "status": "PILOT_CANDIDATE",
+  "repository": "KayzenRoot/zero-trace",
+  "issue": 37,
+  "parent_issue": 3,
+  "branch": "codex/zt-nex-wo-001",
+  "base_main_sha": "6ee689a0591774073b8231b5f2cdb9e056f71808",
+  "base_git_blobs": {
+    "AGENTS.md": "61146fc4e55d5c22aacd374e150767aa8b73964f",
+    "docs/Checkpoint.md": "6e65d473058f1b8854289af4cd05e34ee6f15edf",
+    "docs/Decisions.md": "de6463b83e1223bf8faad97ea4258341e73248c9",
+    "docs/Scope.md": "dc623557691b86dd077c3804c613436448d8b390",
+    "docs/DefinitionOfDone.md": "bfa7b5d55eb32d0d998c1bd78085655fc8dc06bb",
+    "docs/Architecture.md": "efe8d076ce539416dd8a6d809dc2b7500981089c",
+    "docs/Requirements.md": "d7d77cf0931201b4d6f26840a8a7a15a429dfca7",
+    "docs/VisualSpec.md": "edbde793457fc344d60da1bbf8fdcf8b34cfe7d8",
+    "docs/TestPlan.md": "6da7e7da89da03a3ae54d4ff045d34d98bec00ce",
+    "docs/Deployment.md": "4b58cd9df6b05e3f95c6c256c92e3eafe87c2b9f",
+    "docs/Security.md": "207be42224396ce68192f423d39554ae5547b502",
+    "docs/ContextLock.md": "62f3a2d5a7db36d27e33a3983ad376220d52a1f8",
+    "docs/Sources.md": "e43f413ddf3236422c2f28ef6f1c920d16d4c63e",
+    "docs/Backlog.md": "af080c8d0b4a4fd595a9907c74b091edbee9dd58",
+    "docs/adr/ZT-ADR-009.md": "f58bfed3ae22b96014e06a6c2f926c1b5ddb86c4",
+    "docs/adr/ZT-ADR-010.md": "dfe73c67ec2a4fbf15fd35587639749bdeee475a",
+    "docs/adr/ZT-ADR-013.md": "6e5a6010682fbe47850ac910484d96ab834e4394",
+    "docs/adr/ZT-ADR-014.md": "8a2872b8217d39b7c636f66fd8292f47fad8311a",
+    "docs/adr/ZT-ADR-015.md": "c07bec863fc41df09bdfcb4fdfb063df06726ce0",
+    "Assets/ZeroTrace/Domain/ZeroTrace.Domain.asmdef": "ce59233bab69376446f8f33cc123be47acf37243",
+    "Assets/ZeroTrace/Presentation/Prototype/LocalPrototypeRoomFactory.cs": "a02cc6bcd09a04f28f667bfe7dd8492fe302d67d",
+    "docs/evidence/ZT-V01-WO-002/execution.md": "dd42fe6bbbe62bf313d5999387c18f76c51d17f9",
+    "docs/work-orders/D01/ZT-D01-WO-001-QA-01.md": "334e3efc5b998211ec0ef1f9cef09ed538e1bf85"
+  },
+  "source_sha256": {
+    "design/ZERO_TRACE_GDD_MASTER_v0.2.0.md": "4352e4a2bdf4f7d3925caaa6314ba1b550efe1c3f917ba05acd50aa940ea5ed1",
+    "design/ZERO_TRACE_Mission_Catalog_v0.2.0.json": "836e305e1fb9777ba1298e76d93b8bfa97d77ebc10b7ed846fae3477e1b0b365"
+  },
+  "observed_sdk": {
+    "nex_sdk": "0.1.0",
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "editor_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+  },
+  "scope": [
+    "pilot under nex/",
+    "migration documentation and candidate ADR",
+    "no baseline promotion"
+  ]
+}

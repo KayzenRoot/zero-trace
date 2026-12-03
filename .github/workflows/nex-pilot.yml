@@ -1,0 +1,43 @@
+name: nex-pilot
+on:
+  pull_request:
+    paths: [nex/**, .github/workflows/nex-pilot.yml]
+  push:
+    branches: [main]
+    paths: [nex/**, .github/workflows/nex-pilot.yml]
+permissions:
+  contents: read
+jobs:
+  nex-pilot:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the pinned editor and run the headless pilot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '4.7.2-stable'
+          $name = "Godot_v${version}_win64"
+          $archive = Join-Path $env:RUNNER_TEMP "$name.exe.zip"
+          $destination = Join-Path $env:RUNNER_TEMP 'zt-nex-editor'
+          $uri = "https://github.com/godotengine/godot-builds/releases/download/$version/$name.exe.zip"
+          curl.exe --fail --location --silent --show-error --retry 2 --max-time 180 --output $archive $uri
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download the pinned editor' }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') {
+            throw 'Editor archive did not match the pinned digest'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination
+          $editor = Join-Path $destination "$name.exe"
+          if ((Get-FileHash -LiteralPath $editor -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424') {
+            throw 'Editor did not match the locally qualified NEX SDK binary'
+          }
+          $log = Join-Path $env:RUNNER_TEMP 'zt-nex-pilot.log'
+          $console = Join-Path $destination "${name}_console.exe"
+          & $console --headless --path nex --script res://tests/verify_pilot.gd --quit-after 300 --log-file $log
+          if ($LASTEXITCODE -ne 0) { throw 'NEX pilot process failed' }
+          if (!(Select-String -Quiet -LiteralPath $log -SimpleMatch 'ZT_NEX_PILOT_SMOKE_OK') -or (Select-String -Quiet -LiteralPath $log -Pattern 'ERROR:')) {
+            throw 'Pilot smoke did not pass cleanly'
+          }
