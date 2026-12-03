@@ -10,6 +10,43 @@ const LABELS := {
 	"pt_BR": ["ABRIR COMPUTADOR DE RECUPERAÇÃO", "Fechar", "Computador de recuperação pronto", "Piloto visual no NEX Engine"],
 }
 
+const FLOW_TEXT := {
+	"en_US": {
+		"mail": "Mail", "files": "Files", "academy": "Academy",
+		"mail_help": "Recovery shift: find the manifest in Files.",
+		"academy_help": "Read the file names and choose the recovery manifest.",
+		"files_help": "Select the synthetic file requested by the recovery shift.",
+		"attempts": "Attempts: %d", "restart": "Restart exercise",
+		"idle": "", "correct": "Recovery manifest accepted.",
+		"incorrect": "That file does not match. Try again.",
+		"already_complete": "Exercise already complete.",
+		"invalid_selection": "This selection is not available.",
+		"attempt_limit": "Attempt limit reached.",
+		"load_failed": "Saved progress could not be loaded.",
+		"save_failed": "Progress could not be saved. Try again."
+	},
+	"pt_BR": {
+		"mail": "E-mail", "files": "Arquivos", "academy": "Academia",
+		"mail_help": "Turno de recuperação: encontre o manifesto em Arquivos.",
+		"academy_help": "Leia os nomes dos arquivos e escolha o manifesto de recuperação.",
+		"files_help": "Selecione o arquivo sintético solicitado pelo turno de recuperação.",
+		"attempts": "Tentativas: %d", "restart": "Reiniciar exercício",
+		"idle": "", "correct": "Manifesto de recuperação aceito.",
+		"incorrect": "O arquivo não corresponde. Tente de novo.",
+		"already_complete": "Exercício já concluído.",
+		"invalid_selection": "Esta seleção não está disponível.",
+		"attempt_limit": "Limite de tentativas atingido.",
+		"load_failed": "Não foi possível carregar o progresso salvo.",
+		"save_failed": "Não foi possível salvar o progresso. Tente de novo."
+	}
+}
+
+const FILE_IDS := {
+	"briefing": "briefing.txt",
+	"recovery_manifest": "recovery_manifest.txt",
+	"shift_note": "shift_note.txt"
+}
+
 var language := "en_US"
 var camera: Camera3D
 var open_button: Button
@@ -18,6 +55,15 @@ var language_button: Button
 var status_label: Label
 var desktop_status: Label
 var desktop: PanelContainer
+var app_buttons: Dictionary = {}
+var file_buttons: Dictionary = {}
+var file_actions: VBoxContainer
+var app_hint: Label
+var progress_label: Label
+var exercise_status: Label
+var restart_button: Button
+var active_app := ""
+@onready var recovery: Node = $RecoveryFlow
 
 
 func _ready() -> void:
@@ -152,8 +198,10 @@ func _build_interface() -> void:
 	desktop.add_theme_stylebox_override("panel", panel_style)
 	layer.add_child(desktop)
 	desktop.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
-	desktop.custom_minimum_size = Vector2(420, 150)
-	desktop.position -= Vector2(210, 75)
+	desktop.offset_left = -245
+	desktop.offset_right = 245
+	desktop.offset_top = -175
+	desktop.offset_bottom = 175
 	var interior := VBoxContainer.new()
 	interior.add_theme_constant_override("separation", 12)
 	desktop.add_child(interior)
@@ -163,6 +211,32 @@ func _build_interface() -> void:
 	interior.add_child(os_title)
 	desktop_status = Label.new()
 	interior.add_child(desktop_status)
+	var apps := HBoxContainer.new()
+	interior.add_child(apps)
+	for app in ["mail", "files", "academy"]:
+		var button := Button.new()
+		button.pressed.connect(_open_app.bind(app))
+		app_buttons[app] = button
+		apps.add_child(button)
+	app_hint = Label.new()
+	app_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	interior.add_child(app_hint)
+	file_actions = VBoxContainer.new()
+	interior.add_child(file_actions)
+	for file_id in FILE_IDS:
+		var file_button := Button.new()
+		file_button.text = FILE_IDS[file_id]
+		file_button.pressed.connect(_submit_file.bind(file_id))
+		file_buttons[file_id] = file_button
+		file_actions.add_child(file_button)
+	restart_button = Button.new()
+	restart_button.pressed.connect(_restart_exercise)
+	file_actions.add_child(restart_button)
+	progress_label = Label.new()
+	interior.add_child(progress_label)
+	exercise_status = Label.new()
+	exercise_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	interior.add_child(exercise_status)
 	close_button = Button.new()
 	close_button.pressed.connect(_set_desktop_open.bind(false))
 	interior.add_child(close_button)
@@ -181,13 +255,51 @@ func _set_language(locale: String) -> void:
 	desktop_status.text = strings[2]
 	status_label.text = strings[3]
 	language_button.text = "EN / PT-BR · " + ("EN" if locale == "en_US" else "PT-BR")
+	_refresh_flow()
 
 
 func _set_desktop_open(value: bool) -> void:
+	if value and not recovery.call("Boot"):
+		_refresh_flow()
+		return
+	if not value:
+		recovery.call("PowerOff")
 	desktop.visible = value
 	open_button.disabled = value
 	language_button.disabled = value
+	active_app = ""
+	_refresh_flow()
 	if value:
 		close_button.grab_focus()
 	else:
 		open_button.grab_focus()
+
+
+func _open_app(app: String) -> void:
+	if recovery.call("OpenApp", app):
+		active_app = app
+		_refresh_flow()
+
+
+func _submit_file(file_id: String) -> void:
+	recovery.call("Submit", file_id)
+	_refresh_flow()
+
+
+func _restart_exercise() -> void:
+	recovery.call("Restart")
+	_refresh_flow()
+
+
+func _refresh_flow() -> void:
+	var strings: Dictionary = FLOW_TEXT[language]
+	var status: String = recovery.call("ReadStatus")
+	for app in app_buttons:
+		app_buttons[app].text = strings[app]
+	app_hint.text = "" if active_app.is_empty() else strings[active_app + "_help"]
+	file_actions.visible = active_app == "files"
+	restart_button.text = strings["restart"]
+	progress_label.text = strings["attempts"] % recovery.call("ReadAttempts")
+	if status == "load_failed":
+		status_label.text = strings[status]
+	exercise_status.text = strings["already_complete"] if status == "idle" and recovery.call("IsComplete") else strings[status]

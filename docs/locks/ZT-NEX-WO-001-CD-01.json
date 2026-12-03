@@ -1,0 +1,22 @@
+{
+  "wo": "ZT-NEX-WO-001/CD-01",
+  "status": "CANDIDATE_DOTNET_FLOW",
+  "issue": 37,
+  "pr": 38,
+  "base_main_sha": "6ee689a0591774073b8231b5f2cdb9e056f71808",
+  "prior_pilot_sha": "c6707932683ad778c0baeee7206f329d6ab19789",
+  "prior_lock_blob": "a7ab5082719c2060b8a0fba4c32325dc46335fa2",
+  "linked_domain_git_blobs": {
+    "Assets/ZeroTrace/Domain/LocalPrototypeFlow.cs": "9ae0d0b801fcb6785fab25b88d13498eb93dc988",
+    "Assets/ZeroTrace/Domain/StableIdentifier.cs": "e17d4cde1d51c1c655357f8b9f88ca570f5b0f8d"
+  },
+  "canonical_source_sha256": {
+    "design/ZERO_TRACE_GDD_MASTER_v0.2.0.md": "4352e4a2bdf4f7d3925caaa6314ba1b550efe1c3f917ba05acd50aa940ea5ed1",
+    "design/ZERO_TRACE_Mission_Catalog_v0.2.0.json": "836e305e1fb9777ba1298e76d93b8bfa97d77ebc10b7ed846fae3477e1b0b365"
+  },
+  "dotnet_sdk": "10.0.401",
+  "godot_edition": "4.7.2.stable.mono.official.ed1daf0bf",
+  "dotnet_editor_archive_sha256": "a2a48473a7414c5f19fab690518caebb738c09ef9601f6bd2388676a7f53b3c0",
+  "editor_console_sha256": "2445d009a5e0474fc7064b9767100e9d2c09521890ac5625476bfb81cf03f2d4",
+  "dotnet_export_templates_sha256": "92f8681e349ef1f90891b792da95e3b2b0bd1ed610b78018c58feb2d87e15a9d"
+}

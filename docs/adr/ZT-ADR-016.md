@@ -8,4 +8,6 @@ Keep the design sources, 420 briefs, visual requirements, Steam distribution tar
 
 The integrated Unity foundation and its approvals remain historical evidence. This decision does not satisfy QA-01 or D01. Adopt a replacement D01 gate only after executable, reproducible tests and CI, playable parity, visual approval and release rights are evidenced. At cutover, reconcile ADR-001/009/010 and #36 on that basis. Keep ADR-013/014/015 records and map their delivered behaviors. Do not count the prototyped Terminal as canonical D03 completion.
 
+Stage 02 candidate: the official Godot 4.7.2 .NET edition uses the same engine revision (ed1daf0bf) as the installed standard NEX editor. The Windows development SDK is .NET 10.0.401. The Godot project references an engine-independent library which compiles the original two C# domain source files. GDScript remains the presentation layer. NEX progress uses a versioned save in its own data directory. The existing Unity adapter and saves retain their original format and location.
+
 Rollback before cutover is to keep the Unity entry point on the audited baseline. After cutover, retain the exact baseline SHA and archived evidence. Restore the approved previous release only when save and service compatibility allow it.

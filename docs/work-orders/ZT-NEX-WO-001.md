@@ -24,6 +24,10 @@ Migrar o ZERO TRACE para NEX Engine com o mesmo escopo de produto e aceites do G
 - O SDK local usa Forward+ e o projeto atual tem apresentação de primeira pessoa. O piloto usa esse renderizador, geometria autoral com primitivas e paleta da VisualSpec. Não inclui marcas, logos, câmera isométrica ou ativos de redistribuição pendente do template.
 - A verificação headless cobre cena, estados, foco e idiomas. O binário é distribuído apenas após qualificação de licenças e do gate Steam. O primeiro artefato fica local, fora do Git.
 
+## Incremento com domínio C# e progresso
+
+Na mesma PR #38, a Etapa 02 passou a compilar os dois arquivos originais de domínio em uma biblioteca .NET sem referência à Unity ou ao Godot. O computador usa a biblioteca via uma ponte C# e o recorte de E-mail, Academia e Arquivos já executa o exercício. O adaptador de persistência usa um arquivo v1 no diretório próprio do NEX. A substituição do arquivo final é o ponto de commit. Temporários não são fontes de retomada. A migração de saves Unity requer uma etapa separada, com cópias descartáveis e critérios de rollback.
+
 ## Proposta de Checkpoint Delta
 
 Registrar a direção do proprietário, o piloto, o parecer e os gates restantes. Somente o corte da Etapa 06 pode mudar os requisitos canônicos de QA-01 ou o estado de D01. Até lá, o checkpoint integrado permanece a fonte de estado e D02 continua bloqueado.

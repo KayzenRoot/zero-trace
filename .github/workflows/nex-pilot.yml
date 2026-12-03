@@ -1,41 +1,57 @@
 name: nex-pilot
 on:
   pull_request:
-    paths: [nex/**, .github/workflows/nex-pilot.yml]
+    paths: [nex/**, Assets/ZeroTrace/Domain/**, .github/workflows/nex-pilot.yml]
   push:
     branches: [main]
-    paths: [nex/**, .github/workflows/nex-pilot.yml]
+    paths: [nex/**, Assets/ZeroTrace/Domain/**, .github/workflows/nex-pilot.yml]
 permissions:
   contents: read
 jobs:
   nex-pilot:
     runs-on: windows-latest
     timeout-minutes: 12
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Verify the pinned editor and run the headless pilot
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: nex/global.json
+      - name: Compile the C# domain and test save recovery
+        shell: pwsh
+        working-directory: nex
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet restore ZeroTrace.Nex.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed' }
+          dotnet build ZeroTrace.Nex.csproj --no-restore --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'Godot C# compilation failed' }
+          dotnet run --project tests/dotnet/ZeroTrace.Nex.Smoke.csproj
+          if ($LASTEXITCODE -ne 0) { throw 'Save recovery checks failed' }
+      - name: Verify the pinned .NET editor and run the headless pilot
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $version = '4.7.2-stable'
-          $name = "Godot_v${version}_win64"
-          $archive = Join-Path $env:RUNNER_TEMP "$name.exe.zip"
+          $name = "Godot_v${version}_mono_win64"
+          $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
           $destination = Join-Path $env:RUNNER_TEMP 'zt-nex-editor'
-          $uri = "https://github.com/godotengine/godot-builds/releases/download/$version/$name.exe.zip"
+          $uri = "https://github.com/godotengine/godot-builds/releases/download/$version/$name.zip"
           curl.exe --fail --location --silent --show-error --retry 2 --max-time 180 --output $archive $uri
           if ($LASTEXITCODE -ne 0) { throw 'Could not download the pinned editor' }
-          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953') {
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'a2a48473a7414c5f19fab690518caebb738c09ef9601f6bd2388676a7f53b3c0') {
             throw 'Editor archive did not match the pinned digest'
           }
           Expand-Archive -LiteralPath $archive -DestinationPath $destination
-          $editor = Join-Path $destination "$name.exe"
-          if ((Get-FileHash -LiteralPath $editor -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424') {
-            throw 'Editor did not match the locally qualified NEX SDK binary'
+          $console = Join-Path (Join-Path $destination $name) "${name}_console.exe"
+          if ((Get-FileHash -LiteralPath $console -Algorithm SHA256).Hash.ToLowerInvariant() -ne '2445d009a5e0474fc7064b9767100e9d2c09521890ac5625476bfb81cf03f2d4') {
+            throw 'Console editor did not match the qualified .NET toolchain'
           }
           $log = Join-Path $env:RUNNER_TEMP 'zt-nex-pilot.log'
-          $console = Join-Path $destination "${name}_console.exe"
           & $console --headless --path nex --script res://tests/verify_pilot.gd --quit-after 300 --log-file $log
           if ($LASTEXITCODE -ne 0) { throw 'NEX pilot process failed' }
           if (!(Select-String -Quiet -LiteralPath $log -SimpleMatch 'ZT_NEX_PILOT_SMOKE_OK') -or (Select-String -Quiet -LiteralPath $log -Pattern 'ERROR:')) {
